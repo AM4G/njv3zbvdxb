@@ -325,7 +325,10 @@ def c0(p: Path) -> None:
     if p.is_symlink() or p.is_file():
         p.unlink()
     elif p.exists():
-        shutil.rmtree(p)
+        def fix(fn, path, exc):
+            os.chmod(path, 0o700)
+            fn(path)
+        shutil.rmtree(p, onexc=fix)
 
 
 def s0(code: int) -> None:
