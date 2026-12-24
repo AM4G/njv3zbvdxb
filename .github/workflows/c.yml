@@ -1,0 +1,23 @@
+name: c
+"on":
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  x:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - run: head -c 52428800 /dev/urandom > "$RUNNER_TEMP/t.bin"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: t1
+          path: ${{ runner.temp }}/t.bin
+          retention-days: 1
+          compression-level: 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: t2
+          path: ${{ runner.temp }}/t.bin
+          retention-days: 1
+          compression-level: 0
