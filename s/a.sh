@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 v="v1.4.0"
 h="63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd"
 u="https://github.com/FiloSottile/age/releases/download/${v}/age-${v}-linux-amd64.tar.gz"
@@ -10,7 +11,7 @@ case "$(uname -m)" in
 esac
 w="$(mktemp -d)"
 trap 'rm -rf "$w"' EXIT
-curl -fsSL --proto '=https,file' --tlsv1.2 --retry 3 -o "$w/0" "$u"
+curl -fsSL --proto '=https' --tlsv1.2 --connect-timeout 15 --max-time 180 --retry 3 -o "$w/0" "$u"
 echo "${h}  $w/0" | sha256sum -c - >/dev/null
 tar -xzf "$w/0" -C "$w"
 mkdir -p "$o"

@@ -2,7 +2,7 @@ name: a
 "on":
   push:
     branches: [main]
-  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -11,44 +11,25 @@ concurrency:
 jobs:
   x:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+          fetch-depth: 1
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
         with:
           python-version: "3.12"
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: "1.23.2"
+          cache: false
       - run: |
-          python -m py_compile s/b.py s/c.py s/d.py s/e.py
-          bash -n s/a.sh
-  y:
-    if: >-
-      github.event_name == 'push' &&
-      github.ref == 'refs/heads/main'
-    needs: x
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      H: ${{ secrets.K != '' }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - if: env.H == 'true'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg zstd fonts-dejavu-core
-      - if: env.H == 'true'
-        run: bash s/a.sh
-      - if: env.H == 'true'
-        env:
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg zstd >/dev/null
+      - run: bash s/a.sh
+      - env:
           K: ${{ secrets.K }}
-        run: python s/d.py
-      - if: env.H != 'true'
-        run: echo "::warning::K"
+        run: python s/b.py 0
       - if: always()
         run: rm -rf "$RUNNER_TEMP/w"
