@@ -25,8 +25,13 @@ jobs:
           go-version: "1.23.2"
           cache: false
       - run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends ffmpeg zstd >/dev/null
+          miss=""
+          command -v ffmpeg >/dev/null || miss="$miss ffmpeg"
+          command -v zstd >/dev/null || miss="$miss zstd"
+          if [ -n "$miss" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends $miss >/dev/null
+          fi
       - run: bash s/a.sh
       - env:
           K: ${{ secrets.K }}
