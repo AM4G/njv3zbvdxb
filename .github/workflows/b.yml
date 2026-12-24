@@ -1,0 +1,94 @@
+name: b
+"on":
+  workflow_dispatch:
+    inputs:
+      a:
+        description: "a"
+        required: true
+        type: string
+      b:
+        description: "b"
+        required: true
+        type: string
+      c:
+        description: "c"
+        required: false
+        default: ""
+        type: string
+      d:
+        description: "d"
+        required: true
+        default: "0"
+        type: choice
+        options:
+          - "0"
+          - "1"
+          - "2"
+      e:
+        description: "e"
+        required: false
+        default: ""
+        type: string
+      f:
+        description: "f"
+        required: false
+        default: ""
+        type: string
+      g:
+        description: "g"
+        required: true
+        default: "2"
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "4"
+permissions:
+  contents: read
+concurrency:
+  group: b
+  cancel-in-progress: false
+jobs:
+  x:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg zstd fonts-dejavu-core
+      - run: bash s/a.sh
+      - env:
+          A: ${{ inputs.a }}
+          B: ${{ inputs.b }}
+          C: ${{ inputs.c }}
+          D: ${{ inputs.d }}
+          E: ${{ inputs.e }}
+          F: ${{ inputs.f }}
+          G: ${{ inputs.g }}
+        run: python s/c.py
+      - env:
+          A: ${{ inputs.a }}
+          B: ${{ inputs.b }}
+          C: ${{ inputs.c }}
+          D: ${{ inputs.d }}
+          E: ${{ inputs.e }}
+          F: ${{ inputs.f }}
+          G: ${{ inputs.g }}
+          K: ${{ secrets.K }}
+          T: ${{ secrets.T }}
+        run: python s/e.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: o-${{ inputs.b }}
+          path: ${{ runner.temp }}/o
+          if-no-files-found: warn
+          retention-days: 7
+      - if: always()
+        run: rm -rf "$RUNNER_TEMP/w"
