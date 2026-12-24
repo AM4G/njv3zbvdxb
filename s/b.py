@@ -380,6 +380,7 @@ def main() -> int:
         kv = ""
         rec = k1(key, w) if mode == "1" else ""
         x = d0(root, w, key)
+        print("8 0", flush=True)
         if not (x / "0.py").is_file() or (x / "0.py").is_symlink():
             raise E
         plain = w / "3"
@@ -388,6 +389,7 @@ def main() -> int:
         work.mkdir()
         if mode == "1":
             vals = i0(root, w, key, work, vals)
+            print("8 1", flush=True)
         key.unlink(missing_ok=True)
         env = e0(w)
         if mode == "0":
@@ -436,7 +438,7 @@ def main() -> int:
             rc = r(cmd, x, env, 18600)
             env.pop("T", None)
             env.pop("U", None)
-            print(f"0 {0 if rc in (0, 10) else 1}", flush=True)
+            print(f"0 {rc}", flush=True)
             if plain.is_dir() and any(plain.iterdir()):
                 o0(plain, w, out, rec)
             elif rc in (0, 10):
